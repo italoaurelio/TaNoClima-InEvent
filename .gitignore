@@ -1,0 +1,9 @@
+# Backend
+
+backend/storage/database.sqlite
+backend/.env
+backend/vendor
+
+# Frontend
+
+frontend/node_modules
