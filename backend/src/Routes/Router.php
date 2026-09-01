@@ -2,36 +2,55 @@
 
 namespace App\Routes;
 
+use App\Http\Response;
+
 class Router
 {
+    public function __construct(private string $prefix = '') {}
+
     private array $routes = [];
 
-    public function get(string $path, array $handler): void
+    private function add(string $method, string $path, callable $handler): void
     {
-        $this->routes['GET'][$path] = $handler;
+        $this->routes[$method][$this->prefix . $path] = $handler;
     }
 
-    public function post(string $path, array $handler): void
+    public function get(string $path, callable $handler): void
     {
-        $this->routes['POST'][$path] = $handler;
+        $this->add('GET', $path, $handler);
+    
     }
+
+    public function post(string $path, callable $handler): void
+    {
+        $this->add('POST', $path, $handler);
+    }
+
+    public function put(string $path, callable $handler): void
+    {
+        $this->add('PUT', $path, $handler);
+    }
+    
+    public function delete(string $path, callable $handler): void
+    {
+        $this->add('DELETE', $path, $handler);
+    }
+
     public function dispatch(): void
     {
         $method = $_SERVER['REQUEST_METHOD'];
-        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-        $handler = $this->routes[$method][$path] ?? null;
+        foreach ($this->routes[$method] ?? [] as $route => $handler) {
+            $pattern = '#^' . preg_replace('#\{[^}]+\}#', '([^/]+)', $route) . '$#'; // Aqui permite eu fazer parametro no link da API
 
-        if (!$handler) {
-            http_response_code(404);
-
-            echo json_encode([
-                'error' => 'Rota não econtrada'
-            ]);
-
-            return;
+            if (preg_match($pattern, $path, $matches)) {
+                array_shift($matches);      // Descarta o match completo
+                $handler(...$matches);      // Sobram só os parâmetros
+                return;
+            }
         }
 
-        $handler();
+        Response::json(['error' => 'Rota não encontrada'], 404);
     }
 }

@@ -3,12 +3,18 @@
 namespace App\Database;
 
 use PDO;
+use RuntimeException;
 
 class Connection
 {
+    private static ?PDO $instance = null;
+
     public static function create(): PDO
     {
-        $path = $_ENV['DATABASE_PATH']; // Pega o local do banco
+        if (self::$instance !== null) {
+            return self::$instance;   // já criei, devolve a mesma
+        }
+        $path = $_ENV['DATABASE_PATH'] ?? throw new RuntimeException('DATABASE_PATH não definido no .env'); // Pega o local do banco
 
         $pdo = new PDO(
             'sqlite:' . dirname(__DIR__, 2) . '/' . $path // Volta na raiz e vai pro path que ta no env
@@ -24,6 +30,8 @@ class Connection
             PDO::FETCH_ASSOC              // em caso de um select id por exemplo
         );
 
-        return $pdo;
+        $pdo->exec('PRAGMA foreign_keys = ON'); // O Sqlite não ative por padrão as foreignkeys
+
+        return self::$instance = $pdo;
     }
 }

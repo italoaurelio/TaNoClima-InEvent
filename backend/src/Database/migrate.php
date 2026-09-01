@@ -2,7 +2,7 @@
 
 // Esse arquivo serve para manter o banco sempre atualizado e de certa forma "versionado"
 
-require_once __DIR__ . "/../vendor/autoload.php";
+require_once dirname(__DIR__, 2) . '/bootstrap.php';
 
 use App\Database\Connection;
 
@@ -48,18 +48,30 @@ foreach ($files as $file) {
     // Lê o conteúdo do arquivo
     $sql = file_get_contents($file);
 
-    // Executa o mesmo
-    $pdo->exec($sql);
+    // Explicação do por que usar transaction:
+    // Esse bloco de código faz 2 coisas, ele cria a tabela, e registra como criada
+    // Caso aconteça um erro entre esses 2, haverá um problema
+    // Por isso, a transaction, ela tenta primeiro, e se der erro, ela consegue voltar
+    // Como um stage, e um commit
 
-    // Bota o nome da lista dos executados
-    $stmt = $pdo->prepare("
-        INSERT INTO migrations (migration)
-        VALUES (:migration)
-    ");
+    $pdo->beginTransaction();
 
-    $stmt->execute([
-        'migration' => $migration
-    ]);
+    try {
+        $pdo->exec($sql);
+
+        $stmt = $pdo->prepare("
+            INSERT INTO migrations (migration)
+            VALUES (:migration)
+        ");
+
+        $stmt->execute(['migration' => $migration]);
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        echo "Falhou em {$migration}: {$e->getMessage()}\n";
+        exit(1);
+    }
 
     echo "Migration {$migration} concluída!\n"; // Experiência de usuário parte 2
 }

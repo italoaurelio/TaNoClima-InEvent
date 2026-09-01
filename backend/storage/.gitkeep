@@ -1,0 +1,4 @@
+Uma forma que os desenvolvedores acharam de subir uma pasta em branco.
+Nesse caso, como nós precisamos da pasta para que o Sqlite funcione, então vamos utlizar dessa técnica!
+
+Do contrário, o app não ia funcionar como está descrito no README.

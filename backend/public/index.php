@@ -1,17 +1,41 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php'; // Isso carrega a vendor antes de tudo
+require_once dirname(__DIR__) . '/bootstrap.php'; // Carrega vendor e o env
 
 // Carregando arquivos para uso posterior
 use App\Routes\Router;
-use Dotenv\Dotenv;
+use App\Database\Connection;
+use App\Repositories\UserRepository;
+use App\Repositories\EventRepository;
+use App\Repositories\WeatherCacheRepository;
+use App\Controllers\EventController;
+use App\Controllers\AuthController;
+use App\Controllers\LocationController;
+use App\Services\WeatherService;
+use App\Clients\OpenWeatherClient;
+use App\Http\Response;
 
-$router = new Router(); // Iniciando o roteamento do app
-$dotenv = Dotenv::createImmutable( // Iniciando o .env do app
-    dirname(__DIR__)
-);
+set_exception_handler(function (Throwable $e) {
+    error_log($e->getMessage());
 
-$dotenv->load(); // Carregando o .env
+    Response::json(['error' => 'Erro interno do servidor'], 500); // Aqui mata erro não catalogado
+});
+
+session_start(); // Começa uma sessão vazia de usuário
+
+$pdo = Connection::create(); // Cria uma instância única do PDO
+$userRepository = new UserRepository($pdo); // Envia o pdo para os repositórios
+$eventRepository = new EventRepository($pdo);
+
+$client = new OpenWeatherClient($_ENV['OPEN_WEATHER_KEY']);
+$weatherRepo = new WeatherCacheRepository($pdo);
+$weatherService = new WeatherService($weatherRepo, $client);
+
+$authController = new AuthController($userRepository); // Envia o repositório para os controllers
+$eventController = new EventController($eventRepository, $weatherService);
+$locationController = new LocationController($client);
+
+$router = new Router('/api'); // Prefixo global de todas as rotas
 
 require_once __DIR__ . '/../src/Routes/api.php'; // Isso aqui que carrega as rotas
 

@@ -11,9 +11,9 @@
     ],
     "require": {
         "php": ">=8.5",
-        "ext-pdo_sqlite": "*",
         "ext-curl": "*",
         "ext-mbstring": "*",
+        "ext-pdo_sqlite": "*",
         "vlucas/phpdotenv": "^5.7"
     },
     "require-dev": {
@@ -36,9 +36,10 @@
         "analyse": "phpstan analyse",
         "fix": "php-cs-fixer fix",
         "serve": "php -S localhost:8000 -t public",
-        "migrate": "php database/migrate.php"
+        "migrate": "php src/Database/migrate.php"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 0
     }
 }
