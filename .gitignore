@@ -7,3 +7,5 @@ backend/vendor
 # Frontend
 
 frontend/node_modules
+# Artefato dos testes de API
+backend/cookies.txt
