@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.2",
         "ext-curl": "*",
         "ext-mbstring": "*",
         "ext-pdo_sqlite": "*",
@@ -36,7 +36,8 @@
         "analyse": "phpstan analyse",
         "fix": "php-cs-fixer fix",
         "serve": "php -S localhost:8000 -t public",
-        "migrate": "php src/Database/migrate.php"
+        "migrate": "php src/Database/migrate.php",
+        "seed": "php src/Database/seed.php"
     },
     "config": {
         "sort-packages": true,
