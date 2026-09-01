@@ -1,6 +1,13 @@
-# TaNoClima
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/logo-dark.svg">
+    <img src="./docs/logo-light.svg" alt="Tá no Clima" height="88">
+  </picture>
+</p>
 
-Sistema de previsão do tempo para eventos.
+<h1 align="center">TaNoClima</h1>
+
+<p align="center">Sistema de previsão do tempo para eventos.</p>
 
 ![Lista de Eventos](./docs/TelaEventos.png)
 *Figura 1 - Tela inicial do TaNoClima*
